@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0A0B0E">
+<title>爻镜</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== 首页 ========== -->
+  <section class="view active" id="view-home">
+    <header class="hero">
+      <div class="brand-mark">爻</div>
+      <div>
+        <h1>爻镜</h1>
+        <p class="sub">六爻排盘 · 卦爻辞白话 · 断卦依据</p>
+      </div>
+    </header>
+
+    <div class="cta" id="go-coin">
+      <div>
+        <h3>摇卦起卦</h3>
+        <p>铜钱摇六次，成卦最正统</p>
+        <div class="coins"><span class="coin-mini">乾</span><span class="coin-mini">坤</span><span class="coin-mini">乾</span></div>
+      </div>
+      <div class="btn-go chip on">开始</div>
+    </div>
+
+    <div class="grid2">
+      <div class="enter" id="go-dayan"><span class="ico">筮</span><b>大衍筮法</b><span>五十蓍草，三变成爻</span></div>
+      <div class="enter" id="go-time"><span class="ico">时</span><b>时间起卦</b><span>以年月日时成卦</span></div>
+      <div class="enter" id="go-number"><span class="ico">数</span><b>数字起卦</b><span>报两数即成卦</span></div>
+      <div class="enter" id="go-char"><span class="ico">字</span><b>汉字起卦</b><span>按笔画起卦，加时可</span></div>
+      <div class="enter" id="go-manual"><span class="ico">手</span><b>自定组合</b><span>手动排六爻</span></div>
+      <div class="enter" id="go-terms"><span class="ico">典</span><b>术语词典</b><span>用神·世应·旬空</span></div>
+    </div>
+
+    <div class="section-title"><span>最近记录</span><a id="clear-records">清空</a></div>
+    <div id="records"></div>
+
+    <div class="grid2">
+      <div class="enter" id="go-about"><span class="ico">记</span><b>关于与说明</b><span>排盘规则与免责</span></div>
+    </div>
+    <p class="disclaimer">爻镜 · 完全免费，无广告无内购<br>六爻排盘与解释仅供参考，不作决策依据</p>
+  </section>
+
+  <!-- ========== 起卦 ========== -->
+  <section class="view" id="view-cast">
+    <div class="topbar">
+      <div class="back" id="cast-back">‹</div>
+      <h2 id="cast-title">摇卦起卦</h2>
+      <div class="grow"></div>
+      <div class="tiny dim" id="cast-mode-tip"></div>
+    </div>
+
+    <div class="cast-stage" id="cast-stage">
+      <div class="coin" id="coin1">乾</div>
+      <div class="coin" id="coin2">坤</div>
+      <div class="coin" id="coin3">乾</div>
+      <div class="hint" id="coin-hint">点下方「摇一爻」，共摇六次</div>
+    </div>
+
+    <div class="card" id="sec-time" style="display:none">
+      <div class="field"><label>公历</label><div class="val" id="t-solar">—</div></div>
+      <div class="field"><label>农历</label><div class="val" id="t-lunar">—</div></div>
+      <div class="field"><label>四柱</label><div class="val" id="t-sizhu">—</div></div>
+      <div class="field"><label>成卦</label><div class="val" id="t-desc">—</div></div>
+    </div>
+
+    <div class="card" id="sec-num" style="display:none">
+      <div class="field"><label>数一（上卦）</label><input id="num1" inputmode="numeric" placeholder="1 ~ 99" value="7"></div>
+      <div class="field"><label>数二（下卦）</label><input id="num2" inputmode="numeric" placeholder="1 ~ 99" value="13"></div>
+      <div class="field"><label>动爻（可空）</label><input id="num3" inputmode="numeric" placeholder="1 ~ 6"></div>
+    </div>
+
+    <div class="card" id="sec-char" style="display:none">
+      <div class="field"><label>汉字</label><input id="char-in" placeholder="输入两个字，如「求财」" maxlength="12"></div>
+      <div class="field"><label>笔画</label><div class="val" id="char-strokes">—</div></div>
+      <div class="field"><label>起卦法</label><div class="chips"><div class="chip on" id="char-shift">动爻加时辰</div></div></div>
+    </div>
+    <div class="tiny dim" id="char-hint" style="display:none;margin:2px 2px 10px"></div>
+
+    <div class="yao-rows" id="yao-rows"></div>
+
+    <div class="btns" id="cast-actions"></div>
+
+    <div class="card">
+      <div class="field"><label>用神（所问之事）</label><span class="tiny dim">可改</span></div>
+      <div class="chips" id="use-god"></div>
+      <div class="field" style="margin-top:6px">
+        <label>所问</label>
+        <input id="question" placeholder="如：这次面试能否通过？（可留空）">
+      </div>
+    </div>
+
+    <button class="btn primary" id="do-paipan" style="width:100%;margin-top:14px">起 盘</button>
+    <p class="disclaimer">摇卦中每一爻自下而上依次生成</p>
+  </section>
+
+  <!-- ========== 结果 ========== -->
+  <section class="view" id="view-result">
+    <div class="topbar">
+      <div class="back" id="result-back">‹</div>
+      <h2 id="result-title">卦象</h2>
+      <div class="grow"></div>
+      <div class="tiny dim" id="result-time"></div>
+      <div class="chip" id="export-btn" style="margin-left:8px;padding:6px 10px;font-size:11.5px">导出 AI</div>
+    </div>
+
+    <div class="sizhu" id="sizhu"></div>
+
+    <div class="gua-head">
+      <div class="draw" id="gua-draw"></div>
+      <div class="names">
+        <div><span class="big" id="gua-name">—</span><span class="arrow" id="gua-arrow"></span><span class="big" id="gua-name2"></span></div>
+        <div class="small2" id="gua-meta"></div>
+      </div>
+    </div>
+
+    <div class="tabs" id="gua-tabs"></div>
+
+    <div class="pan" id="pan"></div>
+
+    <div class="ssrow" id="ss-row"></div>
+
+    <div class="block">
+      <div class="bt">用神</div>
+      <div class="chips" id="result-use-god"></div>
+    </div>
+
+    <div class="block">
+      <div class="bt">体用（梅花）</div>
+      <div class="tiyong" id="tiyong"></div>
+    </div>
+
+    <div class="block">
+      <div class="bt">占断参考 <span class="tiny dim" style="letter-spacing:0">按事类分别看</span></div>
+      <div class="text-card duan-card" id="duan"></div>
+    </div>
+
+    <div id="explain"></div>
+
+    <div class="btns" style="margin-top:18px">
+      <div class="btn ghost" id="save-record">保存记录</div>
+      <div class="btn primary" id="again">再起一卦</div>
+    </div>
+    <p class="disclaimer" id="result-disclaimer"></p>
+  </section>
+</div>
+
+<!-- 导出弹层 -->
+<div class="sheet-mask" id="export-mask"></div>
+<div class="sheet" id="export-sheet">
+  <div class="grip"></div>
+  <h3>适配 AI 分析</h3>
+  <div class="d small" style="margin-bottom:10px">下面是完整排盘的纯文本，可直接粘给任意 AI 模型继续分析。爻镜里也能直接看断卦依据与占断参考。</div>
+  <div class="tabs" id="export-tabs">
+    <div class="tab on" data-m="liuyao">六爻排盘</div>
+    <div class="tab" data-m="meihua">梅花排盘</div>
+  </div>
+  <textarea id="export-text" readonly spellcheck="false"></textarea>
+  <div class="btns">
+    <div class="btn ghost" id="export-close">关闭</div>
+    <div class="btn" id="export-share">分享</div>
+    <div class="btn primary" id="export-copy">复制</div>
+  </div>
+</div>
+
+<!-- 术语弹层 -->
+<div class="sheet-mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="grip"></div>
+  <div id="sheet-body"></div>
+  <div class="btn ghost close" id="sheet-close">关闭</div>
+</div>
+
+<script src="js/lunar.js"></script>
+<script src="data/hexagrams.js"></script>
+<script src="data/terms.js"></script>
+<script src="data/strokes.js"></script>
+<script src="data/leixiang.js"></script>
+<script src="js/core.js"></script>
+<script src="js/dates.js"></script>
+<script src="js/paipan.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
