@@ -21,7 +21,7 @@ echo "== [2/6] 编译资源 =="
 $Q $BT/aapt2 compile --dir res -o $OUT/res.zip
 $Q $BT/aapt2 link -o $OUT/base.apk -I $AJ --manifest AndroidManifest.xml \
   -A assets --java $OUT/gen --min-sdk-version 26 --target-sdk-version 35 \
-  --version-code 5 --version-name 1.2.2 $OUT/res.zip
+  --version-code 13 --version-name 2.1.0 $OUT/res.zip
 
 echo "== [3/6] 编译 Java =="
 javac -nowarn --release 11 -encoding UTF-8 -cp $AJ -d $OUT/classes \
@@ -35,13 +35,23 @@ echo "== [5/6] 打包对齐 =="
 python3 tools/pack.py $OUT/base.apk $OUT/classes.dex $OUT/unsigned.apk
 
 echo "== [6/6] 签名 =="
+# 签名口令：优先环境变量 KS_PASS，其次本地私密文件 signing/pass.txt（已在 .gitignore，不会被公开）
+if [ -z "$KS_PASS" ] && [ -f signing/pass.txt ]; then
+  KS_PASS=$(cat signing/pass.txt)
+fi
+if [ -z "$KS_PASS" ]; then
+  echo "缺少签名口令：请 export KS_PASS=... 或创建 signing/pass.txt" >&2
+  exit 1
+fi
 if [ ! -f "$KS" ]; then
+  echo "未找到密钥库，将生成新的（注意：新密钥无法覆盖安装旧版本）"
   keytool -genkeypair -keystore "$KS" -alias yaojing -keyalg RSA -keysize 2048 \
-    -validity 10000 -storepass yaojing2026 -keypass yaojing2026 \
+    -validity 10000 -storepass "$KS_PASS" \
     -dname "CN=YaoJing, OU=OpenSource, O=YaoJing, L=Shanghai, C=CN" 2>/dev/null
 fi
-java -jar $BT/lib/apksigner.jar sign --ks "$KS" --ks-pass pass:yaojing2026 \
-  --key-pass pass:yaojing2026 --ks-key-alias yaojing --min-sdk-version 26 \
+# PKCS12 密钥库的密钥口令与库口令相同，无需再传 --key-pass
+java -jar $BT/lib/apksigner.jar sign --ks "$KS" --ks-pass "pass:$KS_PASS" \
+  --ks-key-alias yaojing --min-sdk-version 26 \
   --out "$OUT/$NAME" "$OUT/unsigned.apk"
 java -jar $BT/lib/apksigner.jar verify --min-sdk-version 26 "$OUT/$NAME"
 ls -la "$OUT/$NAME"

@@ -45,6 +45,13 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(false);
+        // ---- 彻底离线：禁用一切网络加载与跨域访问 ----
+        s.setBlockNetworkLoads(true);
+        s.setBlockNetworkImage(true);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setGeolocationEnabled(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setLoadWithOverviewMode(false);
@@ -58,6 +65,27 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 hideSplash();
+            }
+
+            // 只允许加载内置页面，其它地址一律拦截
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !url.startsWith("file:///android_asset/");
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                String u = request.getUrl() == null ? "" : request.getUrl().toString();
+                return !u.startsWith("file:///android_asset/");
+            }
+
+            // 网络请求直接返回空响应（本应用无任何联网功能）
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
+                String u = request.getUrl() == null ? "" : request.getUrl().toString();
+                if (u.startsWith("file://")) return null;
+                return new android.webkit.WebResourceResponse("text/plain", "utf-8",
+                        new java.io.ByteArrayInputStream(new byte[0]));
             }
         });
         web.addJavascriptInterface(new NativeBridge(this), "YJNative");
@@ -137,6 +165,8 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private long lastBackPress = 0;
+
     @Override
     public void onBackPressed() {
         if (web == null) { super.onBackPressed(); return; }
@@ -145,9 +175,13 @@ public class MainActivity extends Activity {
                 new android.webkit.ValueCallback<String>() {
                     @Override
                     public void onReceiveValue(String value) {
-                        if (!"\"1\"".equals(value)) {
-                            finish();
-                        }
+                        if ("\"1\"".equals(value)) return;   // 页面自己处理了（返回上一页）
+                        long now = System.currentTimeMillis();
+                        if (now - lastBackPress < 2000) { finish(); return; }
+                        lastBackPress = now;
+                        try {
+                            android.widget.Toast.makeText(MainActivity.this, "再按一次返回退出", android.widget.Toast.LENGTH_SHORT).show();
+                        } catch (Exception ignored) { }
                     }
                 });
     }

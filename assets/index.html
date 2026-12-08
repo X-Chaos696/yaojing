@@ -41,6 +41,18 @@
     <div class="section-title"><span>最近记录</span><a id="clear-records">清空</a></div>
     <div id="records"></div>
 
+    <div class="section-title"><span>其他占法</span><span class="tiny dim">八种：小六壬 · 灵棋经 · 掷筊 · 灵签 · 小成图 · 大六壬 · 奇门 · 太乙</span></div>
+    <div class="grid2">
+      <div class="enter" id="go-xlr"><span class="ico">六</span><b>小六壬</b><span>掐指速断，一分钟出结果</span></div>
+      <div class="enter" id="go-lqj"><span class="ico">棋</span><b>灵棋经</b><span>十二灵棋，一百二十五象</span></div>
+      <div class="enter" id="go-zb"><span class="ico">筊</span><b>掷筊</b><span>三枚筊，问是与否</span></div>
+      <div class="enter" id="go-gd"><span class="ico">签</span><b>关帝灵签</b><span>一百签，求签解签</span></div>
+      <div class="enter" id="go-sxg"><span class="ico">图</span><b>小成图</b><span>天地九宫，阖辟往来</span></div>
+      <div class="enter" id="go-lr"><span class="ico">壬</span><b>大六壬</b><span>月将加时，四课三传</span></div>
+      <div class="enter" id="go-qm"><span class="ico">门</span><b>奇门遁甲</b><span>三奇六仪，九星八门</span></div>
+      <div class="enter" id="go-ty"><span class="ico">乙</span><b>太乙神数</b><span>积年行宫，十六神</span></div>
+    </div>
+
     <div class="grid2">
       <div class="enter" id="go-about"><span class="ico">记</span><b>关于与说明</b><span>排盘规则与免责</span></div>
     </div>
@@ -149,6 +161,19 @@
     </div>
     <p class="disclaimer" id="result-disclaimer"></p>
   </section>
+  <!-- ========== 其他占法 ========== -->
+  <section class="view" id="view-om">
+    <div class="topbar">
+      <div class="back" id="om-back">‹</div>
+      <h2 id="om-title">小六壬</h2>
+      <div class="grow"></div>
+      <div class="chip small-chip" id="om-export">导出 AI</div>
+    </div>
+    <div class="card info"><p class="d" id="om-desc"></p></div>
+    <div id="om-controls"></div>
+    <div class="btns" id="om-btns"></div>
+    <div id="om-result"></div>
+  </section>
 </div>
 
 <!-- 导出弹层 -->
@@ -177,14 +202,35 @@
   <div class="btn ghost close" id="sheet-close">关闭</div>
 </div>
 
+<script>
+/* 离线护栏：爻镜不含任何联网与远程更新功能，这里再把网络 API 全部封死 */
+(function () {
+  function denied() { throw new Error('爻镜是离线应用，已禁用网络'); }
+  try { window.fetch = denied; } catch (e) {}
+  try { window.WebSocket = denied; } catch (e) {}
+  try { window.EventSource = denied; } catch (e) {}
+  try { if (navigator.sendBeacon) navigator.sendBeacon = function () { return false; }; } catch (e) {}
+  try {
+    window.XMLHttpRequest = function () { throw new Error('爻镜是离线应用，已禁用网络'); };
+  } catch (e) {}
+  try { window.open = function () { return null; }; } catch (e) {}
+})();
+</script>
 <script src="js/lunar.js"></script>
 <script src="data/hexagrams.js"></script>
 <script src="data/terms.js"></script>
 <script src="data/strokes.js"></script>
 <script src="data/leixiang.js"></script>
+<script src="data/other.js"></script>
 <script src="js/core.js"></script>
 <script src="js/dates.js"></script>
 <script src="js/paipan.js"></script>
+<script src="js/other.js"></script>
+<script src="js/sxg.js"></script>
+<script src="js/liuren.js"></script>
+<script src="js/qimen.js"></script>
+<script src="js/taiyi.js"></script>
+<script src="js/om.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

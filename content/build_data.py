@@ -5,8 +5,8 @@ import json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'content', 'src', '64gua.json')
-CC0H = '/root/workspace/research/frankchen-sketch_iching-dataset_main_data_iching-64-hexagrams.json'
-CC0L = '/root/workspace/research/frankchen-sketch_iching-dataset_main_data_iching-384-lines.json'
+CC0H = os.path.join(ROOT, 'content', 'src', 'cc0_hexagrams.json')
+CC0L = os.path.join(ROOT, 'content', 'src', 'cc0_lines.json')
 TR = os.path.join(ROOT, 'content', 'tr')
 OUT = os.path.join(ROOT, 'assets', 'data', 'hexagrams.json')
 
@@ -124,6 +124,19 @@ with open(t_src, encoding='utf-8') as f:
 with open(t_out, 'w', encoding='utf-8') as f:
     json.dump(terms, f, ensure_ascii=False, indent=1)
 print('术语表 ->', t_out)
+
+# 其他占法：灵棋经 / 关帝灵签 / 小六壬 / 掷筊
+LQJ = os.path.join(ROOT, 'content', 'lqj')
+other = {}
+if os.path.isdir(LQJ):
+    for fn, key in [('lingqijing.json', 'lingqijing'), ('guandi100.json', 'guandi'), ('other.json', 'basic')]:
+        fp = os.path.join(LQJ, fn)
+        if os.path.exists(fp):
+            other[key] = json.load(open(fp, encoding='utf-8'))
+    o_out = os.path.join(ROOT, 'assets', 'data', 'other.json')
+    with open(o_out, 'w', encoding='utf-8') as f:
+        json.dump(other, f, ensure_ascii=False)
+    print('其他占法 ->', o_out)
 
 l_out = os.path.join(ROOT, 'assets', 'data', 'leixiang.json')
 with open(l_out, 'w', encoding='utf-8') as f:

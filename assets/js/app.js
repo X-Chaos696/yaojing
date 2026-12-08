@@ -798,7 +798,9 @@
   function showAbout() {
     openSheet('<h3>关于爻镜</h3><div class="d">' +
       '爻镜是一款完全免费的六爻排盘工具：无广告、无内购、无会员，任何功能都不需要付费解锁。<br><br>' +
-      '起卦方式：摇卦、大衍筮法、时间起卦、数字起卦、汉字起卦（按笔画，可加时辰）、自定组合。<br><br>' +
+      '<b>完全离线</b>：本应用不申请任何权限、没有任何联网代码、也没有远程更新与检查更新功能，' +
+      '所有排盘与内容都在本机完成，不采集、不上传任何数据。<br><br>' +
+      '起卦方式：摇卦、大衍筮法、时间起卦、数字起卦、汉字起卦（按笔画，可加时辰）、自定组合。<br><br>' +       '<b>其他占法（共八种）</b>：小六壬、灵棋经、掷筊、关帝灵签、小成图、大六壬、奇门遁甲、太乙神数；' +       '其中大六壬 / 奇门 / 太乙为分步排盘，每步都有规则提示，最后给出结论并可导出 AI 文本。' +       '大六壬可选九宗门或贼克简法、贵人昼夜；奇门可选拆补法或置闰（符头法·简）。<br><br>' +
       '排盘之外还给出：四空亡、卦身、神煞（驿马桃花禄神贵人羊刃太极劫煞华盖）、伏神飞神、梅花体用（体/用/互/变吉凶）、卦象描述、九类占断参考，以及可一键复制的「适配 AI 分析」文本。<br><br>' +
       '点盘面上的六神、六亲、地支、爻位可以直接看类象解释。<br><br>' +
       '排盘规则：京房纳甲、八宫世应、六亲以本卦宫五行为准、六神依日干起、伏神取本宫八纯卦、旬空依日柱、旺衰依月建日辰。<br><br>' +
@@ -1082,6 +1084,12 @@
     window.__yjBack = function () {
       if ($('export-sheet').classList.contains('on')) { closeExport(); return true; }
       if ($('sheet').classList.contains('on')) { closeSheet(); return true; }
+      var om = $('view-om');
+      if (om && om.classList.contains('active')) {
+        om.classList.remove('active');
+        $('view-home').classList.add('active');
+        return true;
+      }
       if (S.view !== 'home') { go('home'); if (S.view === 'home') renderRecords(); return true; }
       return false;
     };
