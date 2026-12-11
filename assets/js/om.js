@@ -34,6 +34,7 @@
 
   function open(kind) {
     S.kind = kind; S.result = null;
+    renderStage(kind);
     $('om-title').textContent = KINDS[kind].title;
     $('om-desc').textContent = KINDS[kind].desc;
     $('om-result').innerHTML = '';
@@ -166,7 +167,124 @@
       };
     });
   }
-  function out(html) { $('om-result').innerHTML = '<div class="block">' + html + '</div>'; }
+  function out(html) {
+    $('om-result').innerHTML = '<div class="block">' + html + '</div>';
+    if (S.pendingFx) { var fx = S.pendingFx; S.pendingFx = null; runFx(fx); }
+  }
+
+  /* ---------- 各占法的独立起卦动画 ---------- */
+  function stageHtml(kind) {
+    if (kind === 'lqj') {
+      var rows = ['上', '中', '下'];
+      return '<div class="om-piece-bank">' + rows.map(function (r) {
+        return '<div class="om-piece-row"><span class="tiny dim">' + r + '四</span>' +
+          [0, 1, 2, 3].map(function (i) {
+            return '<div class="om-piece" data-row="' + r + '" data-i="' + i + '">' + r + '</div>';
+          }).join('') + '</div>';
+      }).join('') + '</div>';
+    }
+    if (kind === 'xlr') {
+      var names = ['大安', '留连', '速喜', '赤口', '小吉', '空亡'];
+      return '<div class="xlr-hand">' + names.map(function (n, i) {
+        return '<div class="xlr-palace" data-i="' + i + '">' + n + '</div>';
+      }).join('') + '<div class="xlr-pointer"></div></div>';
+    }
+    if (kind === 'zb') {
+      return '<div class="zb-bank">' + [0, 1, 2].map(function (i) {
+        return '<div class="zb-jiao" data-i="' + i + '"><div class="zb-face yin">平</div><div class="zb-face yang">凸</div></div>';
+      }).join('') + '</div>';
+    }
+    if (kind === 'gd') {
+      return '<div class="gd-tube"><div class="gd-sticks">' +
+        [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+          return '<div class="gd-stick" style="--i:' + i + '"></div>';
+        }).join('') + '</div><div class="gd-body">签筒</div></div>';
+    }
+    if (kind === 'sxg' || kind === 'lr' || kind === 'qm' || kind === 'ty') {
+      return '<div class="om-bank-note">起课即排盘，无摇卦动画</div>';
+    }
+    return '';
+  }
+  function renderStage(kind) {
+    var st = $('om-stage');
+    if (!st) return;
+    // 保留正在播放的动画
+    if (st.getAttribute('data-busy') === '1') return;
+    st.setAttribute('data-kind', kind);
+    st.innerHTML = stageHtml(kind);
+  }
+  function runFx(fx) {
+    var st = $('om-stage'), res = $('om-result');
+    if (!st || !res) return;
+    st.setAttribute('data-busy', '1');
+    res.classList.add('casting');
+    var done = function () {
+      st.setAttribute('data-busy', '0');
+      res.classList.remove('casting');
+    };
+    if (fx.kind === 'lqj') {
+      var pieces = st.querySelectorAll('.om-piece');
+      pieces.forEach(function (p, i) {
+        p.style.animationDelay = (i * 55) + 'ms';
+        p.classList.add('tumble');
+      });
+      var cnt = { 上: fx.data.up, 中: fx.data.mid, 下: fx.data.low };
+      setTimeout(function () {
+        pieces.forEach(function (p) {
+          var row = p.getAttribute('data-row');
+          var i = +p.getAttribute('data-i');
+          var up = i < cnt[row];          // 前 N 枚字面朝上
+          p.classList.remove('tumble');
+          p.classList.add(up ? 'face-up' : 'face-down');
+          p.textContent = up ? row : '·';
+        });
+      }, 620);
+      setTimeout(done, 1120);
+    } else if (fx.kind === 'xlr') {
+      var rings = st.querySelectorAll('.xlr-palace');
+      var target = fx.data.step - 1;
+      var idx = 0, delays = [70, 80, 90, 110, 140, 180, 240];
+      function tick() {
+        rings.forEach(function (r) { r.classList.remove('hit'); });
+        if (rings[idx]) rings[idx].classList.add('hit');
+        if (idx === target) {
+          if (rings[idx]) rings[idx].classList.add('final');
+          setTimeout(done, 360);
+          return;
+        }
+        idx = (idx + 1) % 6;
+        var d = delays[Math.min(delays.length - 1, Math.floor(idx))] || 240;
+        setTimeout(tick, d);
+      }
+      tick();
+    } else if (fx.kind === 'zb') {
+      var jiaos = st.querySelectorAll('.zb-jiao');
+      jiaos.forEach(function (j, i) {
+        j.classList.add('throw');
+        j.style.animationDelay = (i * 90) + 'ms';
+      });
+      setTimeout(function () {
+        jiaos.forEach(function (j, i) {
+          var c = fx.data.coins[i];
+          j.classList.remove('throw');
+          j.classList.add(c ? 'show-yang' : 'show-yin');
+        });
+      }, 700);
+      setTimeout(done, 1100);
+    } else if (fx.kind === 'gd') {
+      var tube = st.querySelector('.gd-tube');
+      var stick = st.querySelectorAll('.gd-stick');
+      if (tube) tube.classList.add('shaking');
+      stick.forEach(function (s2, i) { s2.style.animationDelay = (i * 40) + 'ms'; });
+      setTimeout(function () {
+        if (tube) tube.classList.remove('shaking');
+        if (stick[3]) stick[3].classList.add('drawn');
+      }, 760);
+      setTimeout(done, 1150);
+    } else {
+      done();
+    }
+  }
 
   /* ---------- 小六壬 ---------- */
   function castXLR(byTime) {
@@ -182,6 +300,7 @@
     var r = E.castXLR({ month: m, day: d, hour: h });
     r.byTime = !!byTime; r.solar = sd ? sd.solarText : '';
     S.result = { kind: 'xlr', data: r };
+    S.pendingFx = { kind: 'xlr', data: r };
     var p = r.palace;
     var cells = r.seq.map(function (name) {
       return '<div class="om-palace' + (name === p.name ? ' hit' : '') + '">' + esc(name) + '</div>';
@@ -202,6 +321,7 @@
     var r = E.castLQJ();
     if (!r.gua) { out('<p class="d">数据缺失</p>'); return; }
     S.result = { kind: 'lqj', data: r };
+    S.pendingFx = { kind: 'lqj', data: r };
     var g = r.gua;
     function sec(t, v) {
       return v ? '<div class="text-card"><div class="tagline">' + t + '</div><div class="tr">' + esc(v) + '</div></div>' : '';
@@ -220,6 +340,7 @@
   function castZB() {
     var r = E.castZB();
     S.result = { kind: 'zb', data: r, q: ($('om-q') || {}).value || '' };
+    S.pendingFx = { kind: 'zb', data: r };
     var c = r.combo;
     out('<div class="bt">掷筊结果</div>' +
       '<div class="om-coins">' + r.coins.map(function (c) {
@@ -237,6 +358,7 @@
     var s = E.drawGuandi();
     if (!s) { out('<p class="d">数据缺失</p>'); return; }
     S.result = { kind: 'gd', data: s, q: ($('om-q') || {}).value || '' };
+    S.pendingFx = { kind: 'gd', data: s };
     var fen = s['解析'] || {};
     var items = Object.keys(fen).filter(function (k) { return k !== '总判'; });
     out('<div class="bt">签</div>' +

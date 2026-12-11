@@ -423,3 +423,128 @@ h1, .serif { font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC
 .step-anim { animation: stepIn .26s cubic-bezier(.22,.8,.3,1); }
 .btn:active { transform: scale(.97); }
 .sxg-cell.hit { animation: stepIn .3s ease; }
+
+/* ---------- 大衍筮法：五十蓍草 ---------- */
+.dayan-stage {
+  position: relative; min-height: 168px; border-radius: var(--radius); overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: radial-gradient(70% 100% at 50% 0%, rgba(201,169,97,.10), transparent 70%), var(--panel);
+  border: 1px solid var(--line); margin-bottom: 12px; padding: 12px 12px 8px;
+}
+.dayan-top { display: flex; align-items: flex-end; justify-content: center; gap: 10px; flex: 1; }
+.dayan-groups { display: flex; align-items: flex-end; justify-content: center; gap: 10px; flex: 1; }
+.dayan-split { display: flex; align-items: flex-end; gap: 3px; min-height: 92px; transition: transform .3s ease; }
+.dayan-divider { width: 1px; height: 100px; background: linear-gradient(to bottom, transparent, rgba(201,169,97,.55), transparent); }
+.dayan-side { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 58px; }
+.stalk {
+  width: 3px; border-radius: 2px;
+  background: linear-gradient(to top, #8a6a26, #d8bd7a 60%, #f0dca8);
+  box-shadow: 0 0 6px rgba(216,189,122,.35);
+  transform-origin: bottom center;
+  animation: stalkIn .42s cubic-bezier(.2,.9,.3,1) both;
+}
+.stalk.tai { height: 108px; width: 4px; background: linear-gradient(to top, #b8913f, #f6e6bd); box-shadow: 0 0 10px rgba(246,230,189,.55); }
+.dayan-split.shuffling .stalk { animation: stalkShake .5s ease-in-out; }
+@keyframes stalkIn { from { opacity: 0; transform: scaleY(.2); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes stalkShake {
+  0%,100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-5px) rotate(-3deg); }
+  50% { transform: translateY(2px) rotate(2deg); }
+  75% { transform: translateY(-3px) rotate(-1deg); }
+}
+
+/* ---------- 其他占法：独立起卦舞台 ---------- */
+.om-stage {
+  min-height: 128px; margin: 10px 0 12px; border-radius: var(--radius);
+  border: 1px solid var(--line); background: radial-gradient(70% 100% at 50% 0%, rgba(201,169,97,.10), transparent 70%), var(--panel);
+  display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden;
+}
+.om-bank-note { font-size: 11.5px; color: var(--dim); letter-spacing: .08em; }
+
+/* 灵棋经：十二枚棋 */
+.om-piece-bank { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.om-piece-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.om-piece-row > .tiny { width: 28px; text-align: right; }
+.om-piece {
+  width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center;
+  font-family: "Songti SC", serif; font-size: 15px; color: #2a2110;
+  background: linear-gradient(150deg, #f4e2b0, #b8913f 70%, #8a6a26);
+  box-shadow: 0 6px 14px rgba(0,0,0,.4), inset 0 1px 2px rgba(255,255,255,.55);
+  transition: transform .25s ease, background .25s ease, color .25s ease;
+}
+.om-piece.tumble { animation: pieceTumble .62s cubic-bezier(.3,.8,.3,1) both; }
+.om-piece.face-down { color: #6b6047; background: linear-gradient(150deg, #3a3426, #241f16); box-shadow: inset 0 1px 2px rgba(255,255,255,.08); }
+@keyframes pieceTumble {
+  0% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-14px) rotate(140deg); }
+  70% { transform: translateY(4px) rotate(250deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+
+/* 小六壬：六宫掌诀（老虎机式轮回） */
+.xlr-hand { position: relative; display: grid; grid-template-columns: repeat(3, 74px); gap: 8px; justify-content: center; }
+.xlr-palace {
+  height: 46px; border-radius: 12px; display: grid; place-items: center;
+  border: 1px solid var(--line); background: var(--panel2);
+  font-family: "Songti SC", serif; font-size: 15px; color: var(--muted);
+  transition: transform .12s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
+}
+.xlr-palace.hit { color: #1a1408; font-weight: 700; border-color: transparent;
+  background: linear-gradient(150deg, #f4e2b0, #b8913f); transform: scale(1.06);
+  box-shadow: 0 6px 18px rgba(201,169,97,.35); }
+.xlr-palace.final { animation: palaceWin .5s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes palaceWin {
+  0% { transform: scale(1.06); }
+  45% { transform: scale(1.16); box-shadow: 0 0 26px rgba(246,230,189,.6); }
+  100% { transform: scale(1.06); }
+}
+
+/* 掷筊：三枚筊 */
+.zb-bank { display: flex; gap: 26px; }
+.zb-jiao {
+  position: relative; width: 62px; height: 34px; transform-style: preserve-3d;
+  perspective: 600px; transition: transform .3s ease;
+}
+.zb-face {
+  position: absolute; inset: 0; border-radius: 12px 12px 10px 10px; display: grid; place-items: center;
+  font-family: "Songti SC", serif; font-size: 15px; backface-visibility: hidden;
+}
+.zb-face.yang { color: #2a2110; background: linear-gradient(150deg, #f4e2b0, #b8913f); }
+.zb-face.yin { color: var(--muted); background: linear-gradient(150deg, #3a3426, #241f16); border: 1px solid var(--line); }
+.zb-jiao.throw { animation: jiaoThrow .7s cubic-bezier(.3,.8,.3,1) both; }
+.zb-jiao.show-yin .zb-face.yang { opacity: 0; }
+.zb-jiao.show-yang .zb-face.yin { opacity: 0; }
+@keyframes jiaoThrow {
+  0% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-22px) rotate(190deg); }
+  75% { transform: translateY(0) rotate(330deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+
+/* 关帝灵签：签筒 */
+.gd-tube { position: relative; width: 72px; height: 96px; }
+.gd-sticks { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 2px; align-items: flex-end; }
+.gd-stick {
+  width: 4px; height: 58px; border-radius: 2px;
+  background: linear-gradient(to top, #8a6a26, #d8bd7a); transform-origin: bottom center;
+}
+.gd-tube.shaking .gd-stick { animation: tubeShake .34s ease-in-out infinite; }
+.gd-stick.drawn { height: 78px; box-shadow: 0 0 10px rgba(246,230,189,.7); animation: stickDraw .4s ease both; }
+.gd-body {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 34px; border-radius: 6px 6px 14px 14px;
+  display: grid; place-items: center; font-size: 11px; color: var(--dim);
+  background: linear-gradient(160deg, #4a3a22, #241f16); border: 1px solid var(--line);
+}
+@keyframes tubeShake {
+  0%,100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+@keyframes stickDraw {
+  from { transform: translateY(0); }
+  to { transform: translateY(-18px); }
+}
+
+/* 结果在动画期间隐藏，动画后淡入 */
+#om-result.casting { opacity: 0; transform: translateY(8px); height: 0; overflow: hidden; }
+#om-result { transition: opacity .28s ease, transform .28s ease; }

@@ -102,7 +102,11 @@
     S.busy = false;
     $('cast-title').textContent = MODE_TITLE[mode] || '起卦';
     $('cast-mode-tip').textContent = '';
-    $('cast-stage').style.display = (mode === 'coin' || mode === 'dayan') ? 'flex' : 'none';
+    $('cast-stage').style.display = (mode === 'coin') ? 'flex' : 'none';
+    if ($('dayan-stage')) {
+      $('dayan-stage').style.display = (mode === 'dayan') ? 'flex' : 'none';
+      if (mode === 'dayan' && typeof dayanBuild === 'function') dayanBuild();
+    }
     $('sec-time').style.display = mode === 'time' ? 'block' : 'none';
     $('sec-num').style.display = mode === 'number' ? 'block' : 'none';
     $('sec-char').style.display = mode === 'char' ? 'block' : 'none';
@@ -183,19 +187,89 @@
     $('coin-hint').textContent = S.mode === 'dayan' ? '点「揲一爻」，共揲六次' : '点下方「摇一爻」，共摇六次';
   }
 
-  // 大衍筮法：三变成一爻
+  // 大衍筮法：三变成一爻（带每一变的余数，供动画展示）
   function dayanOne() {
-    var total = 49;
+    var total = 49, phases = [];
     for (var v = 0; v < 3; v++) {
       var left = 1 + rnd(total - 1);          // 左堆
       var right = total - left;               // 右堆
       right -= 1;                             // 挂一
       var lrem = left % 4; if (lrem === 0) lrem = 4;
       var rrem = right % 4; if (rrem === 0) rrem = 4;
+      var before = total;
       total = total - 1 - lrem - rrem;
+      phases.push({ before: before, aside: 1, lrem: lrem, rrem: rrem, after: total });
     }
-    // total ∈ {24,28,32,36} -> 6,7,8,9
-    return total / 4;
+    return { value: total / 4, phases: phases };
+  }
+
+  /* ---- 大衍：五十蓍草的独立视觉与动画 ---- */
+  var DY = { stalks: [], left: 25, right: 25, aside: 0 };
+  function dayanBuild() {
+    var wrap = $('dayan-stage');
+    if (!wrap) return;
+    var L = $('dayan-left'), R = $('dayan-right'), A = $('dayan-aside');
+    L.innerHTML = ''; R.innerHTML = ''; A.innerHTML = '';
+    DY.left = 25; DY.right = 25; DY.aside = 0;
+    function add(box, n, side) {
+      for (var i = 0; i < n; i++) {
+        var d = document.createElement('div');
+        d.className = 'stalk ' + side;
+        d.style.height = (52 + (i % 5) * 7) + 'px';
+        d.style.animationDelay = (i * 11) + 'ms';
+        box.appendChild(d);
+      }
+    }
+    add(L, DY.left, 'l');
+    add(R, DY.right, 'r');
+    // 太极那一根单独放
+    var t = document.createElement('div');
+    t.className = 'stalk tai';
+    A.appendChild(t);
+    var lab = document.createElement('div');
+    lab.className = 'tiny dim';
+    lab.id = 'dayan-label';
+    lab.textContent = '太极 1 · 左右各 25（共 50）';
+    A.appendChild(lab);
+  }
+
+  function animateDayan(res, cb) {
+    var L = $('dayan-left'), R = $('dayan-right'), A = $('dayan-aside');
+    var hint = $('dayan-hint');
+    if (!L || !R) { cb(); return; }
+    dayanBuild();
+    var ph = res.phases;
+    var steps = [
+      { text: '第一变：分二、挂一、揲四', n: ph[0] },
+      { text: '第二变：再分二、挂一、揲四', n: ph[1] },
+      { text: '第三变：三变而成一爻', n: ph[2] }
+    ];
+    var i = 0;
+    function nextStep() {
+      if (i >= steps.length) {
+        hint.textContent = '得爻 ' + res.value + '（' + (res.value % 2 ? '阳' : '阴') + '）';
+        if (cb) cb();
+        return;
+      }
+      var st = steps[i];
+      hint.textContent = st.text;
+      L.classList.add('shuffling');
+      R.classList.add('shuffling');
+      setTimeout(function () {
+        L.classList.remove('shuffling');
+        R.classList.remove('shuffling');
+        // 按余数移除：挂一 + 左右各余
+        var drop = st.n.aside + st.n.lrem + st.n.rrem;
+        var dropL = Math.min(Math.ceil(drop / 2), L.children.length);
+        for (var k = 0; k < dropL; k++) if (L.lastChild) L.removeChild(L.lastChild);
+        for (var k2 = 0; k2 < drop - dropL; k2++) if (R.lastChild) R.removeChild(R.lastChild);
+        var lab = $('dayan-label');
+        if (lab) lab.textContent = '变后余 ' + st.n.after + ' 策';
+        i++;
+        setTimeout(nextStep, 180);
+      }, 520);
+    }
+    nextStep();
   }
 
   function applyYao(value, silent) {
@@ -232,15 +306,20 @@
     while (idx < 6 && S.lines[idx].set) idx++;
     if (idx > 5) { flashHint('六爻已满，可以起盘了'); return; }
     S.busy = true;
-    var value = isDayan ? dayanOne() : coinValue();
-    animateCoins(value, function () {
+    var dy = isDayan ? dayanOne() : null;
+    var value = isDayan ? dy.value : coinValue();
+    var done = function () {
       applyYao(value);
       renderRows(true);
       vibrate(12);
-      var done = S.lines.every(function (l) { return l.set; });
-      $('coin-hint').textContent = done ? '六爻已成，点「起盘」' : '已得 ' + POS[idx] + '：' + yaoName(value);
+      var allDone = S.lines.every(function (l) { return l.set; });
+      var hintText = allDone ? '六爻已成，点「起盘」' : '已得 ' + POS[idx] + '：' + yaoName(value);
+      if ($('coin-hint')) $('coin-hint').textContent = hintText;
+      if ($('dayan-hint') && isDayan) $('dayan-hint').textContent = allDone ? '六爻已成，点「起盘」' : '已得 ' + POS[idx] + '：' + yaoName(value);
       S.busy = false;
-    });
+    };
+    if (isDayan) animateDayan(dy, done);
+    else animateCoins(value, done);
   }
 
   function coinValue() {
