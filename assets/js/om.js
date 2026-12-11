@@ -33,7 +33,9 @@
   };
 
   function open(kind) {
-    S.kind = kind; S.result = null;
+    S.kind = kind; S.result = null; S.pendingFx = null;
+    var st0 = $('om-stage');
+    if (st0) st0.setAttribute('data-busy', '0');
     renderStage(kind);
     $('om-title').textContent = KINDS[kind].title;
     $('om-desc').textContent = KINDS[kind].desc;
@@ -248,25 +250,27 @@
           var up = i < cnt[row];          // 前 N 枚字面朝上
           p.classList.remove('tumble');
           p.classList.add(up ? 'face-up' : 'face-down');
-          p.textContent = up ? row : '·';
+          p.textContent = row;
         });
       }, 620);
       setTimeout(done, 1120);
     } else if (fx.kind === 'xlr') {
       var rings = st.querySelectorAll('.xlr-palace');
       var target = fx.data.step - 1;
-      var idx = 0, delays = [70, 80, 90, 110, 140, 180, 240];
+      var totalSteps = 9 + target;            // 一圈半左右再停
+      var n = 0;
+      function stepAt(k) { return 42 + Math.pow(k / totalSteps, 2) * 130; }
       function tick() {
         rings.forEach(function (r) { r.classList.remove('hit'); });
-        if (rings[idx]) rings[idx].classList.add('hit');
-        if (idx === target) {
-          if (rings[idx]) rings[idx].classList.add('final');
-          setTimeout(done, 360);
+        var cur = n % 6;
+        if (rings[cur]) rings[cur].classList.add('hit');
+        if (n >= totalSteps && cur === target) {
+          if (rings[cur]) rings[cur].classList.add('final');
+          setTimeout(done, 380);
           return;
         }
-        idx = (idx + 1) % 6;
-        var d = delays[Math.min(delays.length - 1, Math.floor(idx))] || 240;
-        setTimeout(tick, d);
+        n++;
+        setTimeout(tick, stepAt(n));
       }
       tick();
     } else if (fx.kind === 'zb') {
@@ -595,7 +599,7 @@
     /* 九宫格：2 4 9 / 3 5 7 / 8 1 6 的视觉布局（上南下北） */
     var row = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
     function cellHtml(pos) {
-      if (pos === 5) return '<div class="sxg-cell zhong"><b>' + esc(r.zhong) + '</b><i>中宫</i></div>';
+      if (pos === 5) return '<div class="sxg-cell zhong"><em>中宫</em><b>' + esc(r.zhong) + '</b><i>四正四隅归藏</i></div>';
       var c = r.cells.filter(function (x) { return x.pos === pos; })[0];
       var hit = (usePos === pos);
       return '<div class="sxg-cell' + (hit ? ' hit' : '') + '">' +

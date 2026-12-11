@@ -403,8 +403,8 @@ h1, .serif { font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC
 .om-sign-luck.bad { color: #e08d7c; border-color: rgba(201,96,79,.5); }
 
 /* 小成图九宫 */
-.sxg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.sxg-cell { border-radius: 12px; border: 1px solid var(--line); background: var(--panel2);
+.sxg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.sxg-cell { min-width: 0; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2);
   padding: 10px 6px; text-align: center; min-height: 78px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .sxg-cell em { font-style: normal; font-size: 10px; color: var(--dim); letter-spacing: .04em; }
 .sxg-cell b { font-family: "Songti SC", serif; font-size: 22px; color: var(--gold2); }
@@ -431,11 +431,11 @@ h1, .serif { font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC
   background: radial-gradient(70% 100% at 50% 0%, rgba(201,169,97,.10), transparent 70%), var(--panel);
   border: 1px solid var(--line); margin-bottom: 12px; padding: 12px 12px 8px;
 }
-.dayan-top { display: flex; align-items: flex-end; justify-content: center; gap: 10px; flex: 1; }
+.dayan-top { display: flex; align-items: flex-end; justify-content: center; gap: 8px; flex: 1; position: relative; padding-top: 10px; }
 .dayan-groups { display: flex; align-items: flex-end; justify-content: center; gap: 10px; flex: 1; }
-.dayan-split { display: flex; align-items: flex-end; gap: 3px; min-height: 92px; transition: transform .3s ease; }
+.dayan-split { display: flex; align-items: flex-end; justify-content: center; gap: 3px; min-height: 92px; flex: 1; transition: transform .3s ease; }
 .dayan-divider { width: 1px; height: 100px; background: linear-gradient(to bottom, transparent, rgba(201,169,97,.55), transparent); }
-.dayan-side { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 58px; }
+.dayan-side { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
 .stalk {
   width: 3px; border-radius: 2px;
   background: linear-gradient(to top, #8a6a26, #d8bd7a 60%, #f0dca8);
@@ -482,7 +482,7 @@ h1, .serif { font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC
 }
 
 /* 小六壬：六宫掌诀（老虎机式轮回） */
-.xlr-hand { position: relative; display: grid; grid-template-columns: repeat(3, 74px); gap: 8px; justify-content: center; }
+.xlr-hand { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 74px)); gap: 8px; justify-content: center; width: 100%; }
 .xlr-palace {
   height: 46px; border-radius: 12px; display: grid; place-items: center;
   border: 1px solid var(--line); background: var(--panel2);
@@ -551,10 +551,11 @@ h1, .serif { font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC
 
 /* 九宫格/十六神：等齐不偏移 */
 .sxg-grid { align-items: stretch; }
+.sxg-cell { min-width: 0 !important; overflow: hidden; }
 .sxg-cell { min-height: 88px; justify-content: flex-start; padding: 8px 4px; }
 .sxg-cell em, .sxg-cell b, .sxg-cell i { display: block; width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sxg-cell i { font-size: 9.5px; }
-.ty-shen-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 5px; }
+.ty-shen-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
 .ty-shen { min-height: 60px !important; }
 .ty-shen em { font-size: 9px; }
 .ty-shen b { font-size: 16px; }

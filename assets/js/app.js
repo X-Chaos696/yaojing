@@ -215,8 +215,11 @@
       for (var i = 0; i < n; i++) {
         var d = document.createElement('div');
         d.className = 'stalk ' + side;
-        d.style.height = (52 + (i % 5) * 7) + 'px';
-        d.style.animationDelay = (i * 11) + 'ms';
+        // 左右镜像的弧线高度，视觉对称
+        var t = side === 'l' ? i : (n - 1 - i);
+        var hgt = Math.round(50 + 30 * Math.sin((t / Math.max(1, n - 1)) * Math.PI));
+        d.style.height = hgt + 'px';
+        d.style.animationDelay = (i * 9) + 'ms';
         box.appendChild(d);
       }
     }
