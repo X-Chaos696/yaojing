@@ -7,11 +7,17 @@ const files=['js/lunar.js','data/hexagrams.js','data/terms.js','js/core.js','js/
 for(const f of files){ try{ w.eval(fs.readFileSync(path.join(A,f),'utf8')); }catch(e){ errs.push('eval '+f+': '+e.message); } }
 function assert(c,m){ if(!c) errs.push('断言失败: '+m); else console.log('✓',m); }
 (async()=>{
-  // 小六壬
-  d.getElementById('go-xlr').click(); d.getElementById('om-cast').click();
+  // 小六壬（含问事）
+  d.getElementById('go-xlr').click();
+  assert(!!d.getElementById('om-q'),'小六壬有问事输入');
+  d.getElementById('om-q').value='小六壬问事';
+  d.getElementById('om-cast').click();
   assert(d.getElementById('om-result').textContent.includes('掌诀六宫'),'小六壬出结果');
-  // 灵棋经
-  d.getElementById('om-back').click(); d.getElementById('go-lqj').click(); d.getElementById('om-cast').click();
+  // 灵棋经（含问事）
+  d.getElementById('om-back').click(); d.getElementById('go-lqj').click();
+  assert(!!d.getElementById('om-q'),'灵棋经有问事输入');
+  d.getElementById('om-q').value='灵棋问事';
+  d.getElementById('om-cast').click();
   assert(/掷棋结果/.test(d.getElementById('om-result').textContent),'灵棋经出结果');
   // 掷筊
   d.getElementById('om-back').click(); d.getElementById('go-zb').click(); d.getElementById('om-cast').click();

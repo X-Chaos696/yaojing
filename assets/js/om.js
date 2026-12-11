@@ -47,6 +47,7 @@
     if (k === 'xlr') {
       var sd = nowInfo();
       c.innerHTML = '<div class="card" style="margin-top:12px">' +
+        '<div class="field"><label>想问的事</label><input id="om-q" placeholder="如：这次出行顺利吗？（可留空）"></div>' +
         '<div class="field"><label>此刻</label><div class="val">' + (sd ? sd.solarText : '') + '</div></div>' +
         '<div class="field"><label>农历</label><div class="val">' + (sd ? sd.lunarText : '') + '</div></div>' +
         '<div class="field"><label>时辰</label><div class="val">' + (sd ? sd.timeZhi + '时' : '') + '</div></div>' +
@@ -55,7 +56,9 @@
       $('om-cast').onclick = function () { castXLR(true); };
       $('om-rand').onclick = function () { castXLR(false); };
     } else if (k === 'lqj') {
-      c.innerHTML = '<div class="card" style="margin-top:12px"><p class="d">十二枚棋分三层：上四、中四、下四。掷出后统计每层「字面朝上」的枚数（0~4），换成一~五的记法成卦。</p></div>';
+      c.innerHTML = '<div class="card" style="margin-top:12px">' +
+        '<div class="field"><label>想问的事</label><input id="om-q" placeholder="如：这个月能成交吗？（可留空）"></div>' +
+        '<p class="d">十二枚棋分三层：上四、中四、下四。掷出后统计每层「字面朝上」的枚数（0~4），换成一~五的记法成卦。</p></div>';
       b.innerHTML = '<div class="btn primary" id="om-cast">掷 棋</div>';
       $('om-cast').onclick = castLQJ;
     } else if (k === 'zb') {
@@ -299,7 +302,7 @@
     }
     var r = E.castXLR({ month: m, day: d, hour: h });
     r.byTime = !!byTime; r.solar = sd ? sd.solarText : '';
-    S.result = { kind: 'xlr', data: r };
+    S.result = { kind: 'xlr', data: r, q: ($('om-q') || {}).value || '' };
     S.pendingFx = { kind: 'xlr', data: r };
     var p = r.palace;
     var cells = r.seq.map(function (name) {
@@ -320,7 +323,7 @@
   function castLQJ() {
     var r = E.castLQJ();
     if (!r.gua) { out('<p class="d">数据缺失</p>'); return; }
-    S.result = { kind: 'lqj', data: r };
+    S.result = { kind: 'lqj', data: r, q: ($('om-q') || {}).value || '' };
     S.pendingFx = { kind: 'lqj', data: r };
     var g = r.gua;
     function sec(t, v) {
@@ -625,6 +628,7 @@
     if (r.kind === 'xlr') {
       var d = r.data, p = d.palace;
       out.push('占法：小六壬');
+      if (r.q) out.push('所问：' + r.q);
       out.push('起课：农历 ' + d.month + ' 月 ' + d.day + ' 日，时数 ' + d.hour + (d.byTime ? '（按此刻时间）' : '（随机三数）'));
       out.push('落宫：' + p.name + '（五行 ' + p.el + '，方位 ' + p.dir + '）');
       out.push('断语：' + p.plain);
@@ -634,6 +638,7 @@
     } else if (r.kind === 'lqj') {
       var x = r.data, g = x.gua;
       out.push('占法：灵棋经');
+      if (r.q) out.push('所问：' + r.q);
       out.push('掷棋：上 ' + x.up + ' 枚朝上、中 ' + x.mid + ' 枚朝上、下 ' + x.low + ' 枚朝上（记法 ' + x.labels.join('') + '上中下）');
       out.push('卦：' + g.name + '卦（' + g.symbol + '，' + g.layout + '）');
       if (g.x) out.push('象曰：' + g.x);
