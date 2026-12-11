@@ -203,9 +203,7 @@
           return '<div class="gd-stick" style="--i:' + i + '"></div>';
         }).join('') + '</div><div class="gd-body">签筒</div></div>';
     }
-    if (kind === 'sxg' || kind === 'lr' || kind === 'qm' || kind === 'ty') {
-      return '<div class="om-bank-note">起课即排盘，无摇卦动画</div>';
-    }
+    if (kind === 'sxg' || kind === 'lr' || kind === 'qm' || kind === 'ty') return '';
     return '';
   }
   function renderStage(kind) {
@@ -214,7 +212,9 @@
     // 保留正在播放的动画
     if (st.getAttribute('data-busy') === '1') return;
     st.setAttribute('data-kind', kind);
-    st.innerHTML = stageHtml(kind);
+    var html = stageHtml(kind);
+    st.innerHTML = html;
+    st.style.display = html ? 'flex' : 'none';
   }
   function runFx(fx) {
     var st = $('om-stage'), res = $('om-result');
@@ -225,6 +225,15 @@
       st.setAttribute('data-busy', '0');
       res.classList.remove('casting');
     };
+    // 重置上一次动画留下的状态
+    st.querySelectorAll('.om-piece').forEach(function (p) {
+      p.classList.remove('tumble', 'face-up', 'face-down');
+      p.textContent = p.getAttribute('data-row') || '';
+    });
+    st.querySelectorAll('.xlr-palace').forEach(function (p) { p.classList.remove('hit', 'final'); });
+    st.querySelectorAll('.zb-jiao').forEach(function (j) { j.classList.remove('throw', 'show-yang', 'show-yin'); });
+    st.querySelectorAll('.gd-stick').forEach(function (s2) { s2.classList.remove('drawn'); });
+    var tubeReset = st.querySelector('.gd-tube'); if (tubeReset) tubeReset.classList.remove('shaking');
     if (fx.kind === 'lqj') {
       var pieces = st.querySelectorAll('.om-piece');
       pieces.forEach(function (p, i) {
@@ -542,18 +551,20 @@
         '<div class="text-card"><div class="tagline">太乙行宫</div><div class="tr">' +
         '太乙落 <b>' + esc(r.taiyi.gong) + '宫</b>（宫数 ' + r.taiyi.num + '，' + esc(r.taiyi.dir) + '），本宫第 ' + r.taiyi.yearIn + ' 年，为「' + esc(r.taiyi.li) + '」</div></div>';
     } else if (step === 1) {
-      var cells = r.shen16.map(function (s2) {
-        var marks = [];
-        if (s2.pos === r.wenchang.pos) marks.push('文');
-        if (s2.pos === r.shiji.pos) marks.push('击');
-        if (s2.pos === r.jishen.pos) marks.push('计');
-        return '<div class="sxg-cell' + (marks.length ? ' hit' : '') + '" style="min-height:58px;padding:6px 3px">' +
-          '<em style="font-size:9px">' + esc(s2.pos) + '·' + esc(s2.gong) + '宫</em>' +
-          '<b style="font-size:16px">' + esc(s2.name) + '</b><i style="font-size:9px">' + esc(s2.jx) + (marks.length ? '｜' + marks.join('/') : '') + '</i></div>';
-      }).join('');
-      var rows = '';
-      for (var i = 0; i < 4; i++) rows += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px">' + cells.split('</div>').slice(i * 4, i * 4 + 4).join('</div>') + '</div>';
-      body += '<div class="bt">十六神（文＝文昌、击＝始击、计＝计神）</div>' + rows +
+      var rowsHtml = '';
+      for (var gi2 = 0; gi2 < 4; gi2++) {
+        var chunk = r.shen16.slice(gi2 * 4, gi2 * 4 + 4);
+        rowsHtml += '<div class="ty-shen-row">' + chunk.map(function (s2) {
+          var marks = [];
+          if (s2.pos === r.wenchang.pos) marks.push('文');
+          if (s2.pos === r.shiji.pos) marks.push('击');
+          if (s2.pos === r.jishen.pos) marks.push('计');
+          return '<div class="sxg-cell ty-shen' + (marks.length ? ' hit' : '') + '">' +
+            '<em>' + esc(s2.pos) + '·' + esc(s2.gong) + '</em>' +
+            '<b>' + esc(s2.name) + '</b><i>' + esc(s2.jx) + (marks.length ? '｜' + marks.join('/') : '') + '</i></div>';
+        }).join('') + '</div>';
+      }
+      body += '<div class="bt">十六神（文＝文昌、击＝始击、计＝计神）</div>' + rowsHtml +
         '<div class="text-card" style="margin-top:8px"><div class="tagline">三目</div><div class="tr">' +
         '文昌：' + esc(r.wenchang.pos) + '「' + esc(r.wenchang.name) + '」（' + esc(r.wenchang.jx) + '）<br>' +
         '始击：' + esc(r.shiji.pos) + '「' + esc(r.shiji.name) + '」（' + esc(r.shiji.jx) + '）<br>' +

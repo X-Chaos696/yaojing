@@ -21,7 +21,7 @@ echo "== [2/6] 编译资源 =="
 $Q $BT/aapt2 compile --dir res -o $OUT/res.zip
 $Q $BT/aapt2 link -o $OUT/base.apk -I $AJ --manifest AndroidManifest.xml \
   -A assets --java $OUT/gen --min-sdk-version 26 --target-sdk-version 35 \
-  --version-code 15 --version-name 2.2.1 $OUT/res.zip
+  --version-code 17 --version-name 2.2.3 $OUT/res.zip
 
 echo "== [3/6] 编译 Java =="
 javac -nowarn --release 11 -encoding UTF-8 -cp $AJ -d $OUT/classes \

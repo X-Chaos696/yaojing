@@ -344,15 +344,31 @@
     if (S.busy) return;
     S.busy = true;
     S.lines = emptyLines();
-    var i = 0;
     var isDayan = S.mode === 'dayan';
+    if (isDayan) {
+      // 一键成卦：不下六遍完整动画（太慢），直接成卦并让蓍草抖一下收尾
+      dayanBuild();
+      for (var k = 0; k < 6; k++) { applyYao(dayanOne().value); }
+      renderRows(true);
+      var L = $('dayan-left'), R = $('dayan-right');
+      if (L) L.classList.add('shuffling');
+      if (R) R.classList.add('shuffling');
+      if ($('dayan-hint')) $('dayan-hint').textContent = '六爻已成，点「起盘」';
+      setTimeout(function () {
+        if (L) L.classList.remove('shuffling');
+        if (R) R.classList.remove('shuffling');
+        S.busy = false;
+      }, 520);
+      return;
+    }
+    var i = 0;
     function step() {
       if (i >= 6) {
         S.busy = false;
         $('coin-hint').textContent = '六爻已成，点「起盘」';
         return;
       }
-      var v = isDayan ? dayanOne() : coinValue();
+      var v = coinValue();
       animateCoins(v, function () {
         applyYao(v); renderRows(true); i++;
         setTimeout(step, 90);
