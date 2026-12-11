@@ -158,8 +158,8 @@
   function pickedInfo() {
     var base = nowInfo();
     if (!base || S.timeMode !== 'random') return base;
-    var h = Math.floor(Math.random() * 24);
-    try { return window.YJ_DATE.info(base.y, base.m, base.d, h, Math.floor(Math.random() * 60)); } catch (e) { return base; }
+    var h = (window.YJ_RNG ? window.YJ_RNG.int(24) : Math.floor(Math.random() * 24));
+    try { return window.YJ_DATE.info(base.y, base.m, base.d, h, (window.YJ_RNG ? window.YJ_RNG.int(60) : Math.floor(Math.random() * 60))); } catch (e) { return base; }
   }
   function bindChips(id, store, key) {
     var box = $(id);
@@ -309,9 +309,9 @@
       m = Math.abs(sd.lunarMonth); d = sd.lunarDay;
       h = (window.YJ_CORE ? window.YJ_CORE.ZHI.indexOf(sd.timeZhi) : 0) + 1;
     } else {
-      m = 1 + Math.floor(Math.random() * 12);
-      d = 1 + Math.floor(Math.random() * 30);
-      h = 1 + Math.floor(Math.random() * 12);
+      m = 1 + (window.YJ_RNG ? window.YJ_RNG.int(12) : Math.floor(Math.random() * 12));
+      d = 1 + (window.YJ_RNG ? window.YJ_RNG.int(30) : Math.floor(Math.random() * 30));
+      h = 1 + (window.YJ_RNG ? window.YJ_RNG.int(12) : Math.floor(Math.random() * 12));
     }
     var r = E.castXLR({ month: m, day: d, hour: h });
     r.byTime = !!byTime; r.solar = sd ? sd.solarText : '';

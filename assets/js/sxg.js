@@ -60,8 +60,8 @@
 
   function castLines() { // 6 爻，1=阳 0=阴；返回 binary 与动爻
     var arr = [], i;
-    for (i = 0; i < 6; i++) arr.push(Math.random() < 0.5 ? 1 : 0);
-    var moving = 1 + Math.floor(Math.random() * 6);
+    for (i = 0; i < 6; i++) arr.push((window.YJ_RNG ? window.YJ_RNG.int(2) : (Math.random() < 0.5 ? 1 : 0)));
+    var moving = 1 + (window.YJ_RNG ? window.YJ_RNG.int(6) : Math.floor(Math.random() * 6));
     return { lines: arr, binary: arr.join(''), moving: moving };
   }
   function flipLine(bin, pos) { // pos 1-based 自下

@@ -26,7 +26,7 @@
 
   /* ---------------- 工具 ---------------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
-  function rnd(n) { return Math.floor(Math.random() * n); }
+  function rnd(n) { return (window.YJ_RNG ? window.YJ_RNG.int(n) : Math.floor(Math.random() * n)); }
   function emptyLines() { return [0, 1, 2, 3, 4, 5].map(function () { return { yang: true, moving: false, set: false }; }); }
   function setAll(lines, bin, movingArr) {
     var out = [];
@@ -171,12 +171,12 @@
 
   function randomBin() {
     var b = '';
-    for (var i = 0; i < 6; i++) b += Math.random() < 0.5 ? '1' : '0';
+    for (var i = 0; i < 6; i++) b += rnd(2) ? '1' : '0';
     return b;
   }
   function randomMoving() {
     var arr = [];
-    for (var i = 1; i <= 6; i++) if (Math.random() < 0.28) arr.push(i);
+    for (var i = 1; i <= 6; i++) if (rnd(100) < 28) arr.push(i);
     return arr;
   }
 
@@ -191,8 +191,13 @@
   function dayanOne() {
     var total = 49, phases = [];
     for (var v = 0; v < 3; v++) {
-      var left = 1 + rnd(total - 1);          // 左堆
-      var right = total - left;               // 右堆
+      // 左右两边各取一个真随机数：左 = 总数 × (A ÷ (A+B))，右 = 总数 − 左（相减）
+      var a = 1 + rnd(total - 1);
+      var b = 1 + rnd(total - 1);
+      var left = Math.round(total * a / (a + b));
+      if (left < 1) left = 1;
+      if (left > total - 1) left = total - 1;
+      var right = total - left;
       right -= 1;                             // 挂一
       var lrem = left % 4; if (lrem === 0) lrem = 4;
       var rrem = right % 4; if (rrem === 0) rrem = 4;
@@ -236,7 +241,8 @@
     A.appendChild(lab);
   }
 
-  function animateDayan(res, cb) {
+  function animateDayan(res, cb, speed) {
+    var sp = speed || 1;
     var L = $('dayan-left'), R = $('dayan-right'), A = $('dayan-aside');
     var hint = $('dayan-hint');
     if (!L || !R) { cb(); return; }
@@ -269,8 +275,8 @@
         var lab = $('dayan-label');
         if (lab) lab.textContent = '变后余 ' + st.n.after + ' 策';
         i++;
-        setTimeout(nextStep, 180);
-      }, 520);
+        setTimeout(nextStep, Math.round(180 / sp));
+      }, Math.round(520 / sp));
     }
     nextStep();
   }
@@ -286,7 +292,8 @@
     return idx;
   }
 
-  function animateCoins(value, cb) {
+  function animateCoins(value, cb, speed) {
+    var d = Math.round(780 / (speed || 1));
     var els = ['coin1', 'coin2', 'coin3'].map(function (id) { return $(id); });
     els.forEach(function (e) { e.classList.add('spin'); });
     var faces;
@@ -300,7 +307,7 @@
         e.textContent = faces[i] ? '乾' : '坤';
       });
       if (cb) cb();
-    }, 780);
+    }, d);
   }
 
   function shakeOne(isDayan) {
@@ -327,7 +334,7 @@
 
   function coinValue() {
     var heads = 0;
-    for (var i = 0; i < 3; i++) if (Math.random() < 0.5) heads++;
+    for (var i = 0; i < 3; i++) if (rnd(2)) heads++;
     if (heads === 3) return 9;
     if (heads === 2) return 7;
     if (heads === 1) return 8;
@@ -348,34 +355,28 @@
     S.busy = true;
     S.lines = emptyLines();
     var isDayan = S.mode === 'dayan';
-    if (isDayan) {
-      // 一键成卦：不下六遍完整动画（太慢），直接成卦并让蓍草抖一下收尾
-      dayanBuild();
-      for (var k = 0; k < 6; k++) { applyYao(dayanOne().value); }
-      renderRows(true);
-      var L = $('dayan-left'), R = $('dayan-right');
-      if (L) L.classList.add('shuffling');
-      if (R) R.classList.add('shuffling');
-      if ($('dayan-hint')) $('dayan-hint').textContent = '六爻已成，点「起盘」';
-      setTimeout(function () {
-        if (L) L.classList.remove('shuffling');
-        if (R) R.classList.remove('shuffling');
-        S.busy = false;
-      }, 520);
-      return;
-    }
+    var SPEED = 1.25;                 // 一键成卦：完整动画，1.25 倍速
     var i = 0;
     function step() {
       if (i >= 6) {
         S.busy = false;
-        $('coin-hint').textContent = '六爻已成，点「起盘」';
+        if ($('coin-hint')) $('coin-hint').textContent = '六爻已成，点「起盘」';
+        if ($('dayan-hint') && isDayan) $('dayan-hint').textContent = '六爻已成，点「起盘」';
         return;
       }
-      var v = coinValue();
-      animateCoins(v, function () {
-        applyYao(v); renderRows(true); i++;
-        setTimeout(step, 90);
-      });
+      if (isDayan) {
+        var dy = dayanOne();
+        animateDayan(dy, function () {
+          applyYao(dy.value); renderRows(true); i++;
+          setTimeout(step, Math.round(90 / SPEED));
+        }, SPEED);
+      } else {
+        var v = coinValue();
+        animateCoins(v, function () {
+          applyYao(v); renderRows(true); i++;
+          setTimeout(step, Math.round(90 / SPEED));
+        }, SPEED);
+      }
     }
     step();
   }

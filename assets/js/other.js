@@ -10,7 +10,7 @@
     D.xlr = b.xiaoliuren || null;
     D.zhibei = b.zhibei || null;
   }
-  function rnd(n) { return Math.floor(Math.random() * n); }
+  function rnd(n) { return (window.YJ_RNG ? window.YJ_RNG.int(n) : Math.floor(Math.random() * n)); }
   var CN = ['', '一', '二', '三', '四', '五'];
 
   /* ---------- 小六壬 ---------- */
